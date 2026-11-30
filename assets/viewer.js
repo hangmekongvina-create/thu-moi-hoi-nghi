@@ -116,6 +116,33 @@
     });
 
     pageFlip.loadFromHTML(pages);
+    
+/* PHÓNG TO - THU NHỎ NỘI DUNG THIỆP */
+
+let zoomLevel = 1;
+
+const updateZoom = () => {
+  $("book").style.zoom = zoomLevel;
+  $("zoomReset").textContent = Math.round(zoomLevel * 100) + "%";
+};
+
+$("zoomIn").onclick = () => {
+  zoomLevel = Math.min(1.6, zoomLevel + 0.1);
+  updateZoom();
+};
+
+$("zoomOut").onclick = () => {
+  zoomLevel = Math.max(0.6, zoomLevel - 0.1);
+  updateZoom();
+};
+
+$("zoomReset").onclick = () => {
+  zoomLevel = 1;
+  updateZoom();
+};
+
+updateZoom();
+
 
     const updateCount = () => {
       $("pageCount").textContent = `${pageFlip.getCurrentPageIndex() + 1} / ${pageFlip.getPageCount()}`;
