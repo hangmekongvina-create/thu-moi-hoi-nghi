@@ -483,3 +483,92 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
         min-height: 300px;
     }
 }
+
+/* FIX: AN KHUNG CHO ANH KHI ANH BIA DA TAI */
+
+.cover-placeholder[hidden] {
+    display: none !important;
+}
+
+.intro-cover[hidden] {
+    display: none !important;
+}
+
+.cover-image-inner.has-image .cover-placeholder {
+    display: none !important;
+}
+
+/* KHUNG ANH BIA CAN DOI */
+
+.cover-image-frame {
+    width: min(100%, 570px);
+    margin: 0 auto;
+    padding: 6px;
+    border: 2px solid #d9b76d;
+    background: #f8f1df;
+    box-shadow: 0 10px 30px rgba(0, 20, 40, .25);
+}
+
+.cover-image-inner {
+    width: 100%;
+    overflow: hidden;
+    background: #f8f1df;
+}
+
+.intro-cover {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+}
+
+/* HIEN THI TIEU DE PHIA TREN ANH BIA */
+
+.top-ornament {
+    display: block !important;
+    visibility: visible !important;
+    color: #e3c477;
+    font-size: 25px;
+    letter-spacing: 8px;
+    text-align: center;
+    margin: 0 auto 18px;
+}
+
+.cover-label {
+    display: block !important;
+    visibility: visible !important;
+    color: #f1d99c;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    text-align: center;
+    margin: 0 0 12px;
+}
+
+.cover-heading {
+    display: block !important;
+    visibility: visible !important;
+    color: #fff4d8;
+    font-family: Georgia, serif;
+    font-size: 40px;
+    font-weight: 600;
+    text-align: center;
+    margin: 0 0 28px;
+}
+
+@media (max-width: 760px) {
+    .top-ornament {
+        font-size: 23px;
+        margin-bottom: 14px;
+    }
+
+    .cover-label {
+        font-size: 10px;
+        letter-spacing: 3px;
+    }
+
+    .cover-heading {
+        font-size: 34px;
+        margin-bottom: 22px;
+    }
+}
