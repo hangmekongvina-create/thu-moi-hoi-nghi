@@ -152,23 +152,29 @@
       throw new Error("Mã thư mời trong file dữ liệu không khớp với đường link.");
     }
 
-    $("introTitle").textContent = data.title || "Trân trọng kính mời";
-$("introSubtitle").textContent = data.subtitle || "Sự hiện diện của Quý khách là niềm vinh hạnh của chúng tôi.";
+    
+/* HIỂN THỊ ẢNH BÌA THIẾT KẾ RIÊNG */
 
-// HIỂN THỊ ẢNH BÌA
+const cover = $("introCover");
+const placeholder = $("coverPlaceholder");
+const coverInner = document.querySelector(".cover-image-inner");
+
 if (data.cover) {
-  const cover = $("introCover");
-  cover.src = assetUrl(data.cover);
-  cover.hidden = false;
-  cover.onload = () => {
-   $("intro").classList.add("has-cover");
-document.querySelector(".intro-frame").classList.add("has-cover");
-  };
-  cover.onerror = () => {
-    cover.hidden = true;
-    console.error("Không tải được ảnh bìa:", data.cover);
-  };
+    cover.src = assetUrl(data.cover);
+
+    cover.onload = () => {
+        cover.hidden = false;
+        placeholder.hidden = true;
+        coverInner.classList.add("has-image");
+    };
+
+    cover.onerror = () => {
+        cover.hidden = true;
+        placeholder.hidden = false;
+        console.error("Không tải được ảnh bìa:", data.cover);
+    };
 }
+
 
     let pages = [];
     let pdfError = null;
