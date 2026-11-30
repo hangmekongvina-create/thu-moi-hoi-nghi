@@ -21,20 +21,57 @@
   <main class="invite-main">
     <div id="loading" class="loading-state"><span class="spinner"></span><span>Đang tải thư mời…</span></div>
 
-    <section id="intro" class="invite-intro" hidden>
-      <div class="intro-frame">
-  <img id="introCover" class="intro-cover" alt="Ảnh bìa thư mời" hidden>
+    
+<section id="intro" class="invite-intro" hidden>
+  <div class="cover-decoration">
 
-  <p class="eyebrow">MÊKÔNG VINA</p>
-  <div class="intro-monogram">MV</div>
-  <h1 id="introTitle">Trân trọng kính mời</h1>
-  <p id="introSubtitle"></p>
-  <button id="openInvitation" class="button button-gold" type="button">
-    MỞ THƯ MỜI <span>↗</span>
-  </button>
-  <small>CHẠM ĐỂ MỞ TRANG THƯ MỜI</small>
-</div>
-    </section>
+    <div class="cover-ornament top-ornament">
+      ✦ ❧ ✦
+    </div>
+
+    <p class="cover-label">
+      TRÂN TRỌNG KÍNH MỜI
+    </p>
+
+    <h1 class="cover-heading">Thư mời</h1>
+
+    <!-- KHUNG ẢNH BÌA -->
+    <div class="cover-image-frame">
+      <div class="cover-image-inner">
+        <img
+          id="introCover"
+          class="intro-cover"
+          src=""
+          alt="Ảnh bìa thư mời"
+          hidden
+        >
+        <div id="coverPlaceholder" class="cover-placeholder">
+          <span>MV</span>
+          <p>ẢNH BÌA THƯ MỜI</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- NÚT MỞ THƯ MỜI -->
+    <button
+      id="openInvitation"
+      class="button button-gold cover-open-button"
+      type="button"
+    >
+      MỞ THIỆP MỜI <span>↗</span>
+    </button>
+
+    <p class="cover-note">
+      Bạn có thể bật nhạc sau khi mở thiệp.
+    </p>
+
+    <div class="cover-ornament bottom-ornament">
+      ❧ ✦ ❧
+    </div>
+
+  </div>
+</section>
+
 
     <section id="reader" class="reader" hidden>
       <div id="book" class="book"></div>
