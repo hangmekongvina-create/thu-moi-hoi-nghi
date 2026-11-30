@@ -117,25 +117,57 @@
   }
 
   /* PHÓNG TO - THU NHỎ */
+
+  /* PHÓNG TO - THU NHỎ VÀ CUỘN NỘI DUNG */
   function setupZoom() {
     const bookElement = $("book");
     const bookFrame = document.querySelector(".book-frame");
+    const zoomStage = document.querySelector(".book-zoom-stage");
 
     const zoomIn = $("zoomIn");
     const zoomOut = $("zoomOut");
     const zoomReset = $("zoomReset");
 
+    if (!bookElement || !bookFrame || !zoomStage) {
+      console.error("Thiếu book-frame hoặc book-zoom-stage trong HTML.");
+      return;
+    }
+
     const clampZoom = (value) => {
       return Math.max(0.6, Math.min(2, value));
     };
 
+    /* LẤY KÍCH THƯỚC GỐC CỦA SÁCH */
+    const getBookSize = () => {
+      const page = bookElement.querySelector(".stf__parent");
+
+      return {
+        width: page?.offsetWidth || bookElement.offsetWidth || 300,
+        height: page?.offsetHeight || bookElement.offsetHeight || 450
+      };
+    };
+
+    const baseSize = getBookSize();
+
+    /* CẬP NHẬT KÍCH THƯỚC KHUNG THEO MỨC ZOOM */
     function updateZoom() {
+      const width = Math.ceil(baseSize.width * zoomLevel);
+      const height = Math.ceil(baseSize.height * zoomLevel);
+
+      zoomStage.style.position = "relative";
+      zoomStage.style.width = width + "px";
+      zoomStage.style.height = height + "px";
+      zoomStage.style.minWidth = width + "px";
+      zoomStage.style.minHeight = height + "px";
+
+      bookElement.style.position = "absolute";
+      bookElement.style.left = "0";
+      bookElement.style.top = "0";
+      bookElement.style.transformOrigin = "top left";
       bookElement.style.transform = `scale(${zoomLevel})`;
-      bookElement.style.transformOrigin = "top center";
 
       if (zoomReset) {
-        zoomReset.textContent =
-          Math.round(zoomLevel * 100) + "%";
+        zoomReset.textContent = Math.round(zoomLevel * 100) + "%";
       }
     }
 
@@ -160,6 +192,7 @@
       zoomReset.onclick = () => {
         zoomLevel = 1;
         updateZoom();
+        bookFrame.scrollTo({ top: 0, left: 0, behavior: "smooth" });
       };
     }
 
@@ -167,70 +200,43 @@
     function getTouchDistance(touches) {
       const dx = touches[0].clientX - touches[1].clientX;
       const dy = touches[0].clientY - touches[1].clientY;
-
       return Math.hypot(dx, dy);
     }
 
     /* PHÓNG TO BẰNG HAI NGÓN TAY */
-    if (bookFrame) {
-      let pinchStartDistance = 0;
-      let pinchStartZoom = 1;
+    let pinchStartDistance = 0;
+    let pinchStartZoom = 1;
 
-      bookFrame.addEventListener(
-        "touchstart",
-        (event) => {
-          if (event.touches.length === 2) {
-            event.preventDefault();
+    bookFrame.addEventListener("touchstart", (event) => {
+      if (event.touches.length === 2) {
+        pinchStartDistance = getTouchDistance(event.touches);
+        pinchStartZoom = zoomLevel;
+      }
+    }, { passive: true });
 
-            pinchStartDistance = getTouchDistance(event.touches);
-            pinchStartZoom = zoomLevel;
-          }
-        },
-        { passive: false, capture: true }
-      );
+    bookFrame.addEventListener("touchmove", (event) => {
+      if (event.touches.length === 2 && pinchStartDistance > 0) {
+        event.preventDefault();
 
-      bookFrame.addEventListener(
-        "touchmove",
-        (event) => {
-          if (
-            event.touches.length === 2 &&
-            pinchStartDistance > 0
-          ) {
-            event.preventDefault();
+        const currentDistance = getTouchDistance(event.touches);
 
-            const currentDistance =
-              getTouchDistance(event.touches);
+        zoomLevel = clampZoom(
+          pinchStartZoom * currentDistance / pinchStartDistance
+        );
 
-            zoomLevel = clampZoom(
-              pinchStartZoom *
-              currentDistance /
-              pinchStartDistance
-            );
+        updateZoom();
+      }
+    }, { passive: false });
 
-            updateZoom();
-          }
-        },
-        { passive: false, capture: true }
-      );
+    bookFrame.addEventListener("touchend", (event) => {
+      if (event.touches.length < 2) {
+        pinchStartDistance = 0;
+      }
+    });
 
-      bookFrame.addEventListener(
-        "touchend",
-        (event) => {
-          if (event.touches.length < 2) {
-            pinchStartDistance = 0;
-          }
-        },
-        { passive: false, capture: true }
-      );
-
-      bookFrame.addEventListener(
-        "touchcancel",
-        () => {
-          pinchStartDistance = 0;
-        },
-        { passive: false, capture: true }
-      );
-    }
+    bookFrame.addEventListener("touchcancel", () => {
+      pinchStartDistance = 0;
+    });
 
     updateZoom();
   }
