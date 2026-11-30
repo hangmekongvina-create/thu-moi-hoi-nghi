@@ -800,3 +800,29 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
         max-width: 66px !important;
     }
 }
+
+/* HO TRO PHONG TO BANG HAI NGON TAY */
+
+.book-frame {
+    position: relative;
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+#book {
+    transform-origin: top center;
+    will-change: transform;
+}
+
+@media (max-width: 760px) {
+    .book-frame {
+        touch-action: none !important;
+        overflow: auto !important;
+        max-width: 100%;
+    }
+
+    #book {
+        touch-action: none !important;
+    }
+}
