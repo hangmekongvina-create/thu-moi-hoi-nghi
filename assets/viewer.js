@@ -153,7 +153,22 @@
     }
 
     $("introTitle").textContent = data.title || "Trân trọng kính mời";
-    $("introSubtitle").textContent = data.subtitle || "Sự hiện diện của Quý khách là niềm vinh hạnh của chúng tôi.";
+$("introSubtitle").textContent = data.subtitle || "Sự hiện diện của Quý khách là niềm vinh hạnh của chúng tôi.";
+
+// HIỂN THỊ ẢNH BÌA
+if (data.cover) {
+  const cover = $("introCover");
+  cover.src = assetUrl(data.cover);
+  cover.hidden = false;
+  cover.onload = () => {
+   $("intro").classList.add("has-cover");
+document.querySelector(".intro-frame").classList.add("has-cover");
+  };
+  cover.onerror = () => {
+    cover.hidden = true;
+    console.error("Không tải được ảnh bìa:", data.cover);
+  };
+}
 
     let pages = [];
     let pdfError = null;
