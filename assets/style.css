@@ -572,3 +572,42 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
         margin-bottom: 22px;
     }
 }
+
+/* CAN KHUNG ANH BIA THEO DUNG TY LE ANH */
+
+.cover-image-frame {
+    width: min(100%, 480px) !important;
+    padding: 5px !important;
+    margin: 0 auto;
+    box-sizing: border-box;
+    border: 2px solid #d9b76d;
+    background: transparent !important;
+}
+
+.cover-image-inner {
+    width: 100%;
+    padding: 0 !important;
+    margin: 0;
+    overflow: hidden;
+    background: transparent !important;
+    line-height: 0;
+}
+
+.intro-cover {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    margin: 0 auto;
+}
+
+.cover-image-inner.has-image {
+    background: transparent !important;
+}
+
+@media (max-width: 760px) {
+    .cover-image-frame {
+        width: min(100%, 480px) !important;
+    }
+}
