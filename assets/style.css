@@ -826,3 +826,40 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
         touch-action: none !important;
     }
 }
+
+/* KHUNG HIỂN THỊ SÁCH */
+.book-frame {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  max-height: 75vh;
+  overflow: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* VÙNG MỞ RỘNG KHI PHÓNG TO */
+.book-zoom-stage {
+  position: relative;
+  margin: 0 auto;
+}
+
+/* GIỮ SÁCH Ở GÓC TRÊN BÊN TRÁI */
+#book {
+  transform-origin: top left !important;
+}
+
+/* ĐIỆN THOẠI */
+@media (max-width: 760px) {
+  .book-frame {
+    width: 100%;
+    max-height: 72vh;
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .book-zoom-stage {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
