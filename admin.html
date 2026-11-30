@@ -1,12 +1,67 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | MêKông Vina</title><link rel="stylesheet" href="assets/style.css"></head>
-<body class="admin-page"><header class="site-header"><a class="brand" href="index.html"><span class="logomekong.png">MV</span><span><b>MÊKÔNG VINA</b><small>THIỆP MỜI TRỰC TUYẾN</small></span></a><a class="header-link" href="index.html">TRANG CHỦ ↗</a></header>
-<main class="admin-shell"><div class="admin-heading"><p class="eyebrow">CONTROL CENTER</p><h1>Quản lý thư mời</h1><p>Tải nội dung, thêm nhạc nền và xuất bản đường link riêng cho khách mời.</p></div>
-<section class="admin-card"><div class="section-title"><span class="step">01</span><div><h2>Kết nối repository</h2><p>Nhập thông tin repository GitHub mới của bạn.</p></div></div>
-<div class="fields"><label>GitHub username<input id="owner" placeholder="Tên tài khoản GitHub"></label><label>Tên repository mới<input id="repo" placeholder="vi-du: thu-moi-mekongvina"></label><label>Branch<input id="branch" value="main"></label><label>Fine-grained token<input id="token" type="password" autocomplete="off" placeholder="github_pat_..."></label></div>
-<button class="btn btn-secondary" id="testConnection">Kiểm tra kết nối</button><span id="connectStatus" class="inline-status"></span><p class="small-note">Token chỉ dùng trong phiên trình duyệt hiện tại, không được ghi vào mã nguồn. Hãy giới hạn token vào repository này và cấp quyền Contents: Read and write.</p></section>
-<section class="admin-card"><div class="section-title"><span class="step">02</span><div><h2>Thiết lập thư mời</h2><p>Mỗi sự kiện sẽ có một mã và một đường link riêng.</p></div></div>
-<div class="fields"><label class="wide">Tên sự kiện<input id="eventTitle" placeholder="Hội nghị khách hàng MêKông Vina 2026"></label><label>Mã thư mời<input id="eventId" placeholder="hoi-nghi-khach-hang-2026"></label><label>Dòng giới thiệu<input id="subtitle" placeholder="Trân trọng kính mời Quý khách"></label><label>Ảnh bìa JPG/PNG/WebP<input id="cover" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Nhạc nền MP3 (không bắt buộc)<input id="music" type="file" accept="audio/mpeg,audio/*"></label><label class="wide">File thư mời PDF<input id="pdf" type="file" accept="application/pdf"></label><label class="wide">Hoặc ảnh từng trang (chọn nhiều ảnh theo thứ tự)<input id="pages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label></div>
-<p class="small-note">Chọn PDF hoặc bộ ảnh trang. Nếu chọn cả hai, hệ thống ưu tiên PDF. Nên giữ mỗi file dưới 15 MB để upload ổn định.</p><div class="admin-actions"><button id="publish" class="btn btn-primary">XUẤT BẢN THƯ MỜI <span>→</span></button><span id="publishStatus" class="inline-status"></span></div><div id="publishedResult" class="published-result" hidden></div></section>
-<section class="admin-card"><div class="section-title"><span class="step">03</span><div><h2>Chia sẻ với khách mời</h2><p>Sau khi xuất bản, sao chép link hoặc tạo mã QR bằng công cụ QR mà bạn đang sử dụng.</p></div></div><div class="share-hint">Đường link thư mời có dạng <code>https://TEN-USER.github.io/TEN-REPO/invite.html?id=ma-thu-moi</code></div></section>
-</main><script src="assets/admin.js"></script></body></html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07558c">
+  <title>Quản trị thư mời | MêKông Vina</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="admin-page">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img class="brand-image" src="assets/logo-mekongvina.png" alt="MêKông Vina"
+           onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+      <span class="brand-fallback" hidden>MV</span>
+      <span class="brand-copy"><b>MÊKÔNG VINA</b><small>INVITATION STUDIO</small></span>
+    </a>
+    <a class="header-link" href="index.html">TRANG CHỦ ↗</a>
+  </header>
+
+  <main class="admin-shell">
+    <div class="admin-heading">
+      <p class="eyebrow">CONTROL CENTER</p>
+      <h1>Quản lý thư mời</h1>
+      <p>Tải nội dung, thêm nhạc nền và xuất bản đường link riêng cho khách mời.</p>
+    </div>
+
+    <section class="admin-card">
+      <div class="section-title"><span class="step">01</span><div><h2>Kết nối GitHub</h2><p>Thông tin repository đang dùng để xuất bản website.</p></div></div>
+      <div class="fields">
+        <label>GitHub username<input id="owner" autocomplete="username" placeholder="hangmekongvina-create"></label>
+        <label>Tên repository<input id="repo" placeholder="thu-moi-hoi-nghi"></label>
+        <label>Branch<input id="branch" value="main"></label>
+        <label>Fine-grained token<input id="token" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+      </div>
+      <button class="button button-secondary" id="testConnection" type="button">KIỂM TRA KẾT NỐI</button>
+      <span id="connectStatus" class="status" role="status"></span>
+      <p class="small-note">Token chỉ được giữ trong phiên trình duyệt hiện tại, không lưu vào website. Token cần quyền Contents: Read and write cho đúng repository này. Không gửi token cho người khác.</p>
+    </section>
+
+    <section class="admin-card">
+      <div class="section-title"><span class="step">02</span><div><h2>Thiết lập thư mời</h2><p>Mỗi sự kiện có mã và đường link riêng.</p></div></div>
+      <div class="fields">
+        <label class="wide">Tên sự kiện<input id="eventTitle" value="HỘI NGHỊ KHÁCH HÀNG 2026" placeholder="Tên sự kiện"></label>
+        <label>Mã thư mời<input id="eventId" value="hoi-nghi-khach-hang-2026" placeholder="hoi-nghi-khach-hang-2026"></label>
+        <label>Dòng giới thiệu<input id="subtitle" placeholder="Sự hiện diện của Quý khách là niềm vinh hạnh của chúng tôi."></label>
+        <label>Ảnh bìa (không bắt buộc)<input id="cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Nhạc nền MP3 (không bắt buộc)<input id="music" type="file" accept="audio/mpeg,audio/mp3"></label>
+        <label class="wide">File thư mời PDF<input id="pdf" type="file" accept="application/pdf"></label>
+        <label class="wide">Hoặc ảnh từng trang (chọn nhiều ảnh theo thứ tự)<input id="pages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+      </div>
+      <p class="small-note">Chọn PDF hoặc bộ ảnh trang. Nếu chọn cả hai, hệ thống ưu tiên PDF. Nên giữ mỗi file dưới 15 MB để upload ổn định. Khi xuất bản lại một mã cũ, nội dung JSON sẽ được cập nhật theo các file bạn chọn.</p>
+      <div class="admin-actions">
+        <button id="publish" class="button button-primary" type="button">XUẤT BẢN THƯ MỜI <span>→</span></button>
+        <span id="publishStatus" class="status" role="status"></span>
+      </div>
+      <div id="publishedResult" class="published-result" hidden></div>
+    </section>
+
+    <section class="admin-card">
+      <div class="section-title"><span class="step">03</span><div><h2>Chia sẻ với khách mời</h2><p>Sao chép đường link sau khi xuất bản thành công.</p></div></div>
+      <div class="share-hint">Link thư mời có dạng <code>https://hangmekongvina-create.github.io/thu-moi-hoi-nghi/invite.html?id=ma-thu-moi</code></div>
+    </section>
+  </main>
+  <script src="assets/admin.js" defer></script>
+</body>
+</html>
