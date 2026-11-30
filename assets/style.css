@@ -659,3 +659,42 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
         height: 44px;
     }
 }
+
+/* FIX KICH THUOC NUT ZOOM 100% */
+
+.zoom-controls {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.zoom-controls button {
+    box-sizing: border-box !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1 !important;
+    white-space: nowrap;
+    font-size: 19px !important;
+}
+
+.zoom-controls #zoomReset {
+    flex: 0 0 64px !important;
+    width: 64px !important;
+    min-width: 64px !important;
+    max-width: 64px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    padding: 0 !important;
+}
