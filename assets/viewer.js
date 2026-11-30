@@ -1,67 +1,219 @@
-(async()=>{
-const $=id=>document.getElementById(id),id=new URLSearchParams(location.search).get('id');
-const fail=m=>{$('loading').hidden=true;$('errorBox').hidden=false;$('errorBox').textContent=m};
-if(!id){fail('Đường link chưa có mã thư mời.');return}
-const root=new URL('.',location.href).href;
-try{
- const response=await fetch(root+'data/invitations/'+encodeURIComponent(id)+'.json');
- if(!response.ok)throw Error('Không tìm thấy thư mời. Hãy kiểm tra lại đường link hoặc thử lại sau vài phút.');
- const data=await response.json(),asset=p=>new URL(p,root).href;
- $('introTitle').textContent=data.title||'Trân trọng kính mời';$('introSubtitle').textContent=data.subtitle||'Sự hiện diện của Quý khách là niềm vinh hạnh của chúng tôi.';
- const pages=[];
- if(data.pdf){
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const doc=await pdfjsLib.getDocument(asset(data.pdf)).promise;
-  for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n),scale=Math.min(2,1200/page.getViewport({scale:1}).width),vp=page.getViewport({scale}),canvas=document.createElement('canvas');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;const node=document.createElement('div');node.className='page';node.appendChild(canvas);pages.push(node)}
- }else{
-  for(const p of data.pages||[]){const node=document.createElement('div');node.className='page';const img=document.createElement('img');img.src=asset(p);img.alt='Nội dung thư mời';node.appendChild(img);pages.push(node)}
- }
- if(!pages.length)throw Error('Thư mời chưa có trang nội dung.');
- if(data.music){$('backgroundMusic').src=asset(data.music);$('soundToggle').hidden=false;$('soundToggle').onclick=()=>{const a=$('backgroundMusic');if(a.paused){a.play().then(()=>$('soundToggle').innerHTML='♫ <span>TẮT NHẠC</span>').catch(()=>{})}else{a.pause();$('soundToggle').innerHTML='♫ <span>BẬT NHẠC</span>'}}}
- $('loading').hidden=true;$('intro').hidden=false;
- $('openInvitation').onclick=()=>{
-  $('intro').hidden=true;$('reader').hidden=false;
-  if(data.music)$('backgroundMusic').play().then(()=>$('soundToggle').innerHTML='♫ <span>TẮT NHẠC</span>').catch(()=>{});
-  const width=Math.max(260,Math.min(520,Math.floor(window.innerWidth*.43))),
-const isMobile = window.innerWidth <= 760;
+(() => {
+  "use strict";
 
-let width, height;
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const invitationId = params.get("id");
+  let pageFlip = null;
 
-if (isMobile) {
-  width = Math.min(420, window.innerWidth - 24);
-  height = Math.min(620, window.innerHeight - 170);
-} else {
-  // Máy tính: tăng kích thước sách
-  height = Math.min(820, window.innerHeight - 150);
-  width = Math.min(
-    680,
-    (window.innerWidth - 100) / 2,
-    height * 0.78
-  );
-}
+  function showError(message) {
+    $("loading").hidden = true;
+    $("intro").hidden = true;
+    $("reader").hidden = true;
+    $("errorMessage").textContent = message;
+    $("errorBox").hidden = false;
+  }
 
- 
-const flip = new St.PageFlip($('book'), {
-  width,
-  height,
-  size: 'stretch',
-  minWidth: 260,
-  maxWidth: 680,
-  minHeight: 360,
-  maxHeight: 900,
-  showCover: false,
-  drawShadow: true,
-  flippingTime: 850,
-  usePortrait: true,
-  autoSize: true,
-  maxShadowOpacity: 0.25
-});
+  function assetUrl(path) {
+    return new URL(path, new URL("./", location.href)).href;
+  }
 
-  flip.loadFromHTML(pages);
-  const refresh=()=>{$('pageCount').textContent=(flip.getCurrentPageIndex()+1)+' / '+flip.getPageCount()};
-  flip.on('flip',refresh);refresh();$('previous').onclick=()=>flip.flipPrev();$('next').onclick=()=>flip.flipNext();
-  $('fullscreen').onclick=()=>{if(!document.fullscreenElement)$('reader').requestFullscreen?.();else document.exitFullscreen?.()};
-  window.addEventListener('resize',()=>flip.update());
- };
-}catch(e){fail(e.message||'Không thể mở thư mời.')}
+  async function loadImagePages(paths) {
+    const pages = [];
+    for (const path of paths) {
+      const page = document.createElement("div");
+      page.className = "page";
+      const image = document.createElement("img");
+      image.alt = "Trang thư mời";
+      image.loading = "eager";
+      image.src = assetUrl(path);
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("Không tìm thấy ảnh trang thư mời: " + path));
+      });
+      page.appendChild(image);
+      pages.push(page);
+    }
+    return pages;
+  }
+
+  async function loadPdfPages(path) {
+    if (!window.pdfjsLib) throw new Error("Thư viện đọc PDF chưa tải được. Hãy tải lại trang hoặc thử trình duyệt khác.");
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const loadingTask = pdfjsLib.getDocument({ url: assetUrl(path) });
+    const pdf = await loadingTask.promise;
+    const pages = [];
+
+    for (let number = 1; number <= pdf.numPages; number++) {
+      const pdfPage = await pdf.getPage(number);
+      const original = pdfPage.getViewport({ scale: 1 });
+      const scale = Math.min(2, 1500 / original.width);
+      const viewport = pdfPage.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      const context = canvas.getContext("2d", { alpha: false });
+      await pdfPage.render({ canvasContext: context, viewport }).promise;
+      const wrapper = document.createElement("div");
+      wrapper.className = "page";
+      wrapper.appendChild(canvas);
+      pages.push(wrapper);
+    }
+    return pages;
+  }
+
+  function getPageRatio(page) {
+    const media = page.querySelector("img, canvas");
+    if (!media) return 0.707;
+    const width = media.naturalWidth || media.width;
+    const height = media.naturalHeight || media.height;
+    return width && height ? width / height : 0.707;
+  }
+
+  function startBook(pages) {
+    if (!window.St || !window.St.PageFlip) {
+      throw new Error("Hiệu ứng lật sách chưa tải được. Hãy kiểm tra kết nối Internet rồi tải lại trang.");
+    }
+
+    const mobile = window.innerWidth <= 760;
+    const ratio = Math.max(0.5, Math.min(1.5, getPageRatio(pages[0])));
+    const availableHeight = Math.max(360, window.innerHeight - (mobile ? 190 : 150));
+    let height = Math.min(mobile ? 650 : 900, availableHeight);
+    let width = height * ratio;
+
+    if (mobile) {
+      width = Math.min(width, window.innerWidth - 24);
+      height = width / ratio;
+    } else {
+      width = Math.min(width, 720, (window.innerWidth - 90) / 2);
+      height = width / ratio;
+      height = Math.min(height, availableHeight);
+      width = height * ratio;
+    }
+
+    width = Math.max(240, Math.floor(width));
+    height = Math.max(340, Math.floor(height));
+
+    const book = $("book");
+    book.innerHTML = "";
+    pageFlip = new St.PageFlip(book, {
+      width,
+      height,
+      size: "fixed",
+      minWidth: 240,
+      maxWidth: 720,
+      minHeight: 340,
+      maxHeight: 1000,
+      showCover: false,
+      usePortrait: true,
+      drawShadow: true,
+      maxShadowOpacity: 0.28,
+      flippingTime: 850,
+      mobileScrollSupport: false,
+      autoSize: true
+    });
+
+    pageFlip.loadFromHTML(pages);
+
+    const updateCount = () => {
+      $("pageCount").textContent = `${pageFlip.getCurrentPageIndex() + 1} / ${pageFlip.getPageCount()}`;
+      $("previous").disabled = pageFlip.getCurrentPageIndex() <= 0;
+      $("next").disabled = pageFlip.getCurrentPageIndex() >= pageFlip.getPageCount() - 1;
+    };
+
+    pageFlip.on("flip", updateCount);
+    updateCount();
+
+    $("previous").onclick = () => pageFlip && pageFlip.flipPrev();
+    $("next").onclick = () => pageFlip && pageFlip.flipNext();
+    $("fullscreen").onclick = async () => {
+      try {
+        if (!document.fullscreenElement) await $("reader").requestFullscreen();
+        else await document.exitFullscreen();
+      } catch {
+        $("reader").classList.toggle("reader-expanded");
+      }
+    };
+  }
+
+  async function boot() {
+    if (!invitationId) throw new Error("Đường link chưa có mã thư mời. Vui lòng kiểm tra phần ?id= ở cuối đường link.");
+
+    const dataUrl = assetUrl("data/invitations/" + encodeURIComponent(invitationId) + ".json");
+    const response = await fetch(dataUrl, { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`Không tìm thấy dữ liệu thư mời (HTTP ${response.status}). Kiểm tra file data/invitations/${invitationId}.json trên GitHub.`);
+    }
+
+    const data = await response.json();
+    if (data.id && data.id !== invitationId) {
+      throw new Error("Mã thư mời trong file dữ liệu không khớp với đường link.");
+    }
+
+    $("introTitle").textContent = data.title || "Trân trọng kính mời";
+    $("introSubtitle").textContent = data.subtitle || "Sự hiện diện của Quý khách là niềm vinh hạnh của chúng tôi.";
+
+    let pages = [];
+    let pdfError = null;
+
+    if (data.pdf) {
+      try {
+        pages = await loadPdfPages(data.pdf);
+      } catch (error) {
+        pdfError = error;
+      }
+    }
+
+    if (!pages.length && Array.isArray(data.pages) && data.pages.length) {
+      pages = await loadImagePages(data.pages);
+    }
+
+    if (!pages.length) {
+      if (pdfError) throw new Error("Không tải được file PDF: " + pdfError.message);
+      throw new Error("File dữ liệu đã mở được nhưng chưa có PDF hoặc ảnh trang thư mời. Hãy kiểm tra trường pdf/pages trong file JSON.");
+    }
+
+    if (data.music) {
+      $("backgroundMusic").src = assetUrl(data.music);
+      $("soundToggle").hidden = false;
+      $("soundToggle").addEventListener("click", async () => {
+        const audio = $("backgroundMusic");
+        if (audio.paused) {
+          try {
+            await audio.play();
+            $("soundToggle").innerHTML = "♫ <span>TẮT NHẠC</span>";
+          } catch {
+            showError("Không phát được nhạc nền. Bạn vẫn có thể xem thư mời bình thường.");
+          }
+        } else {
+          audio.pause();
+          $("soundToggle").innerHTML = "♫ <span>BẬT NHẠC</span>";
+        }
+      });
+    }
+
+    $("loading").hidden = true;
+    $("intro").hidden = false;
+
+    $("openInvitation").addEventListener("click", async () => {
+      $("intro").hidden = true;
+      $("reader").hidden = false;
+      try {
+        startBook(pages);
+        if (data.music) {
+          $("backgroundMusic").play().then(() => {
+            $("soundToggle").innerHTML = "♫ <span>TẮT NHẠC</span>";
+          }).catch(() => {});
+        }
+      } catch (error) {
+        showError(error.message);
+      }
+    });
+  }
+
+  $("retryLoad").addEventListener("click", () => location.reload());
+
+  boot().catch((error) => showError(error.message || "Không thể tải thư mời. Vui lòng thử lại."));
 })();
