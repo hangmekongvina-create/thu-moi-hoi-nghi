@@ -698,3 +698,105 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
     letter-spacing: 0 !important;
     padding: 0 !important;
 }
+
+/* HO TRO THAO TAC PHONG TO BANG HAI NGON TAY */
+
+#book {
+    transform-origin: top center;
+    will-change: transform;
+}
+
+.book-frame {
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 760px) {
+    #book {
+        touch-action: pan-y;
+    }
+
+    .book-frame {
+        max-width: 100%;
+        overscroll-behavior: contain;
+    }
+}
+
+/* =====================================
+   FIX ZOOM CONTROLS - DESKTOP & MOBILE
+===================================== */
+
+.reader-controls .zoom-controls {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 220px !important;
+    min-width: 0 !important;
+    margin: 12px auto !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* NÚT TRỪ VÀ CỘNG */
+
+.reader-controls .zoom-controls button:not(#zoomReset) {
+    box-sizing: border-box !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+}
+
+/* NÚT HIỂN THỊ PHẦN TRĂM */
+
+.reader-controls .zoom-controls #zoomReset {
+    box-sizing: border-box !important;
+    flex: 0 0 66px !important;
+    width: 66px !important;
+    min-width: 66px !important;
+    max-width: 66px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    font-family: Arial, sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    line-height: 1 !important;
+    text-align: center !important;
+}
+
+/* ĐIỆN THOẠI */
+
+@media (max-width: 760px) {
+    .reader-controls .zoom-controls {
+        max-width: 220px !important;
+        gap: 8px !important;
+    }
+
+    .reader-controls .zoom-controls #zoomReset {
+        flex-basis: 66px !important;
+        width: 66px !important;
+        min-width: 66px !important;
+        max-width: 66px !important;
+    }
+}
