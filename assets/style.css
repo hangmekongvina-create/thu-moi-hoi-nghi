@@ -274,3 +274,212 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
         max-height: 68vh;
     }
 }
+
+/* ==========================================
+   MEKONG VINA - THIET KE BIA THU MOI
+   OCEAN BLUE & GOLD
+========================================== */
+
+.invite-intro {
+    width: 100%;
+    min-height: calc(100vh - 70px);
+    padding: 25px 16px 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at center,
+      rgba(18,130,185,.75),
+      transparent 65%);
+}
+
+.cover-decoration {
+    width: min(100%, 850px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px 16px;
+}
+
+/* HỌA TIẾT TRANG TRÍ */
+
+.cover-ornament {
+    color: #e3c477;
+    font-family: Georgia, serif;
+    font-size: 27px;
+    letter-spacing: 18px;
+    line-height: 1.5;
+}
+
+.top-ornament {
+    margin-bottom: 24px;
+}
+
+.bottom-ornament {
+    margin-top: 38px;
+}
+
+/* TIÊU ĐỀ */
+
+.cover-label {
+    margin: 0 0 12px;
+    color: #f1d99c;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 5px;
+}
+
+.cover-heading {
+    margin: 0 0 30px;
+    color: #fff4d8;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(38px, 5vw, 60px);
+    font-weight: 500;
+}
+
+/* KHUNG ẢNH BÌA */
+
+.cover-image-frame {
+    width: min(100%, 570px);
+    padding: 8px;
+    border: 2px solid #d9b76d;
+    background: rgba(255,255,255,.04);
+    box-shadow:
+      0 0 0 5px rgba(217,183,109,.12),
+      0 18px 45px rgba(0,20,40,.35);
+}
+
+.cover-image-inner {
+    width: 100%;
+    border: 1px solid #f1d99c;
+    background: #f8f1df;
+    overflow: hidden;
+}
+
+.intro-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 68vh;
+    object-fit: contain;
+    object-position: center;
+    margin: auto;
+}
+
+.cover-placeholder {
+    width: 100%;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #987638;
+    background: #f8f1df;
+}
+
+.cover-placeholder span {
+    width: 75px;
+    height: 75px;
+    border: 1px solid #c6a45b;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 28px Georgia, serif;
+}
+
+.cover-placeholder p {
+    font-size: 12px;
+    letter-spacing: 3px;
+}
+
+/* NÚT MỞ THIỆP */
+
+.cover-open-button {
+    min-width: 250px;
+    min-height: 60px;
+    margin-top: 42px;
+    padding: 15px 28px;
+    border: 1px solid #f4dfa6;
+    border-radius: 2px;
+    background: linear-gradient(120deg,#bd9549,#f3d990);
+    color: #073b60;
+    font-size: 14px;
+    letter-spacing: 2px;
+    box-shadow: 0 8px 25px rgba(0,20,40,.22);
+}
+
+.cover-open-button:hover {
+    background: linear-gradient(120deg,#e0c17c,#fff0bf);
+}
+
+/* LỜI NHẮN */
+
+.cover-note {
+    margin: 24px 0 0;
+    color: #d7eafa;
+    font-family: Georgia, serif;
+    font-size: 15px;
+}
+
+/* ẨN PLACEHOLDER KHI CÓ ẢNH */
+
+.cover-image-inner.has-image .cover-placeholder {
+    display: none;
+}
+
+/* MÀN HÌNH ĐIỆN THOẠI */
+
+@media (max-width: 760px) {
+    .invite-intro {
+        min-height: calc(100vh - 66px);
+        padding: 18px 12px 30px;
+        align-items: flex-start;
+    }
+
+    .cover-decoration {
+        padding: 12px 5px;
+    }
+
+    .top-ornament {
+        margin-bottom: 15px;
+    }
+
+    .cover-label {
+        font-size: 10px;
+        letter-spacing: 3px;
+    }
+
+    .cover-heading {
+        font-size: 38px;
+        margin-bottom: 22px;
+    }
+
+    .cover-image-frame {
+        width: min(100%, 520px);
+        padding: 5px;
+    }
+
+    .intro-cover {
+        max-height: 62vh;
+    }
+
+    .cover-open-button {
+        width: min(85%, 360px);
+        margin-top: 28px;
+        min-height: 54px;
+    }
+
+    .cover-note {
+        font-size: 13px;
+        margin-top: 18px;
+    }
+
+    .bottom-ornament {
+        margin-top: 25px;
+    }
+
+    .cover-placeholder {
+        min-height: 300px;
+    }
+}
