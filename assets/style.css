@@ -620,3 +620,42 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
     letter-spacing: 1px;
     text-transform: uppercase;
 }
+
+/* THANH DIEU CHINH KICH THUOC THIEP */
+
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 12px auto;
+}
+
+.zoom-controls button {
+    min-width: 42px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #d9b76d;
+    border-radius: 6px;
+    background: #073b60;
+    color: #f5d990;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.zoom-controls button:hover {
+    background: #105984;
+}
+
+#zoomReset {
+    min-width: 65px;
+    font-size: 13px;
+}
+
+@media (max-width: 760px) {
+    .zoom-controls button {
+        min-width: 44px;
+        height: 44px;
+    }
+}
