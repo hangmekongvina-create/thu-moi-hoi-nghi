@@ -120,35 +120,89 @@
 /* PHÓNG TO - THU NHỎ NỘI DUNG THIỆP */
 
 
-/* PHÓNG TO - THU NHỎ BẰNG NÚT VÀ CẢM ỨNG */
+
+/* =========================================
+   ZOOM BANG NUT VA HAI NGON TAY
+========================================= */
 
 let zoomLevel = 1;
+let pinchStartDistance = 0;
+let pinchStartZoom = 1;
 
 const bookElement = $("book");
+const bookFrame = document.querySelector(".book-frame");
 const zoomReset = $("zoomReset");
 
-const clampZoom = value => Math.min(1.6, Math.max(0.6, value));
+const limitZoom = value => Math.max(0.6, Math.min(2, value));
 
-const updateZoom = () => {
+function updateZoom() {
   bookElement.style.transform = `scale(${zoomLevel})`;
   bookElement.style.transformOrigin = "top center";
   zoomReset.textContent = Math.round(zoomLevel * 100) + "%";
-};
+}
 
+function touchDistance(touches) {
+  const x = touches[0].clientX - touches[1].clientX;
+  const y = touches[0].clientY - touches[1].clientY;
+  return Math.sqrt(x * x + y * y);
+}
+
+/* NUT PHONG TO */
 $("zoomIn").onclick = () => {
-  zoomLevel = clampZoom(zoomLevel + 0.1);
+  zoomLevel = limitZoom(zoomLevel + 0.1);
   updateZoom();
 };
 
+/* NUT THU NHO */
 $("zoomOut").onclick = () => {
-  zoomLevel = clampZoom(zoomLevel - 0.1);
+  zoomLevel = limitZoom(zoomLevel - 0.1);
   updateZoom();
 };
 
-$("zoomReset").onclick = () => {
+/* TRO VE 100% */
+zoomReset.onclick = () => {
   zoomLevel = 1;
   updateZoom();
 };
+
+/* BAT THAO TAC HAI NGON TAY TREN KHUNG SACH */
+bookFrame.addEventListener("touchstart", event => {
+  if (event.touches.length === 2) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    pinchStartDistance = touchDistance(event.touches);
+    pinchStartZoom = zoomLevel;
+  }
+}, { passive: false, capture: true });
+
+bookFrame.addEventListener("touchmove", event => {
+  if (event.touches.length === 2 && pinchStartDistance > 0) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const currentDistance = touchDistance(event.touches);
+
+    zoomLevel = limitZoom(
+      pinchStartZoom * currentDistance / pinchStartDistance
+    );
+
+    updateZoom();
+  }
+}, { passive: false, capture: true });
+
+bookFrame.addEventListener("touchend", event => {
+  if (event.touches.length < 2) {
+    pinchStartDistance = 0;
+  }
+}, { passive: false, capture: true });
+
+bookFrame.addEventListener("touchcancel", () => {
+  pinchStartDistance = 0;
+}, { passive: false, capture: true });
+
+updateZoom();
+
 
 /* CẢM ỨNG HAI NGÓN TAY TRÊN ĐIỆN THOẠI */
 
