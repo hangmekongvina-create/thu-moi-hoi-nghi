@@ -119,12 +119,80 @@
     
 /* PHÓNG TO - THU NHỎ NỘI DUNG THIỆP */
 
+
+/* PHÓNG TO - THU NHỎ BẰNG NÚT VÀ CẢM ỨNG */
+
 let zoomLevel = 1;
 
+const bookElement = $("book");
+const zoomReset = $("zoomReset");
+
+const clampZoom = value => Math.min(1.6, Math.max(0.6, value));
+
 const updateZoom = () => {
-  $("book").style.zoom = zoomLevel;
-  $("zoomReset").textContent = Math.round(zoomLevel * 100) + "%";
+  bookElement.style.transform = `scale(${zoomLevel})`;
+  bookElement.style.transformOrigin = "top center";
+  zoomReset.textContent = Math.round(zoomLevel * 100) + "%";
 };
+
+$("zoomIn").onclick = () => {
+  zoomLevel = clampZoom(zoomLevel + 0.1);
+  updateZoom();
+};
+
+$("zoomOut").onclick = () => {
+  zoomLevel = clampZoom(zoomLevel - 0.1);
+  updateZoom();
+};
+
+$("zoomReset").onclick = () => {
+  zoomLevel = 1;
+  updateZoom();
+};
+
+/* CẢM ỨNG HAI NGÓN TAY TRÊN ĐIỆN THOẠI */
+
+let startDistance = 0;
+let startZoom = 1;
+
+const getTouchDistance = touches => {
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return Math.hypot(dx, dy);
+};
+
+bookElement.addEventListener("touchstart", event => {
+  if (event.touches.length === 2) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    startDistance = getTouchDistance(event.touches);
+    startZoom = zoomLevel;
+  }
+}, { passive: false, capture: true });
+
+bookElement.addEventListener("touchmove", event => {
+  if (event.touches.length === 2 && startDistance > 0) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const currentDistance = getTouchDistance(event.touches);
+    zoomLevel = clampZoom(
+      startZoom * currentDistance / startDistance
+    );
+
+    updateZoom();
+  }
+}, { passive: false, capture: true });
+
+bookElement.addEventListener("touchend", event => {
+  if (event.touches.length < 2) {
+    startDistance = 0;
+  }
+}, { passive: false, capture: true });
+
+updateZoom();
+
 
 $("zoomIn").onclick = () => {
   zoomLevel = Math.min(1.6, zoomLevel + 0.1);
