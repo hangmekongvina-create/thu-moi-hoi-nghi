@@ -225,3 +225,52 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
   .brand-copy b { font-size: 10px; letter-spacing: 1.5px; }
   .brand-copy small { font-size: 7px; }
 }
+
+/* =================================
+   HIỂN THỊ ẢNH BÌA THƯ MỜI
+================================= */
+
+.invite-intro.has-cover {
+    width: min(96vw, 1100px);
+    min-height: auto;
+    padding: 18px;
+}
+
+.intro-frame.has-cover {
+    min-height: auto;
+    padding: 14px;
+    outline: none;
+    border: none;
+}
+
+.has-cover .intro-cover {
+    display: block;
+    width: 100%;
+    max-height: 72vh;
+    object-fit: contain;
+    object-position: center;
+    margin: 0 auto 16px;
+    border-radius: 4px;
+}
+
+.has-cover .eyebrow,
+.has-cover .intro-monogram,
+.has-cover h1,
+.has-cover #introSubtitle {
+    display: none;
+}
+
+.has-cover > small {
+    margin-top: 14px;
+}
+
+@media (max-width: 760px) {
+    .invite-intro.has-cover {
+        width: 98vw;
+        padding: 8px;
+    }
+
+    .has-cover .intro-cover {
+        max-height: 68vh;
+    }
+}
