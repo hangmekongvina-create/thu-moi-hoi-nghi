@@ -36,7 +36,7 @@
   }
 
   /* =========================================
-     3. TẢI CÁC TRANG ẢNH
+     3. TẢI ẢNH TRANG
   ========================================= */
 
   async function loadImagePages(paths) {
@@ -53,9 +53,7 @@
       await new Promise((resolve, reject) => {
         image.onload = resolve;
         image.onerror = () => {
-          reject(
-            new Error("Không tìm thấy ảnh trang thư mời: " + path)
-          );
+          reject(new Error("Không tìm thấy ảnh trang thư mời: " + path));
         };
 
         image.src = assetUrl(path);
@@ -136,228 +134,26 @@
   }
 
   /* =========================================
-     6. ZOOM VÀ ĐIỀU KHIỂN CUỘN
+     6. ZOOM VÀ DI CHUYỂN NỘI DUNG
   ========================================= */
 
-function setupZoom() {
-  const bookElement = $("book");
-  const bookFrame = document.querySelector(".book-frame");
-  const zoomStage = document.querySelector(".book-zoom-stage");
+  function setupZoom() {
+    const bookElement = $("book");
+    const bookFrame = document.querySelector(".book-frame");
+    const zoomStage = document.querySelector(".book-zoom-stage");
 
-  const zoomIn = $("zoomIn");
-  const zoomOut = $("zoomOut");
-  const zoomReset = $("zoomReset");
+    const zoomIn = $("zoomIn");
+    const zoomOut = $("zoomOut");
+    const zoomReset = $("zoomReset");
 
-  if (!bookElement || !bookFrame || !zoomStage) {
-    throw new Error("Không tìm thấy thành phần hiển thị sách.");
-  }
-
-  const clampZoom = (value) =>
-    Math.max(0.6, Math.min(2.5, value));
-
-  const flipRoot = bookElement.querySelector(".stf__parent");
-
-  const baseWidth =
-    flipRoot?.offsetWidth || bookElement.offsetWidth || 300;
-
-  const baseHeight =
-    flipRoot?.offsetHeight || bookElement.offsetHeight || 450;
-
-  // Cho phép cuộn cả ngang và dọc khi phóng to
-  bookFrame.style.overflowX = "auto";
-  bookFrame.style.overflowY = "auto";
-  bookFrame.style.touchAction = "none";
-  bookElement.style.touchAction = "none";
-
-  function updateZoom() {
-    const width = Math.ceil(baseWidth * zoomLevel);
-    const height = Math.ceil(baseHeight * zoomLevel);
-
-    zoomStage.style.position = "relative";
-    zoomStage.style.width = width + "px";
-    zoomStage.style.height = height + "px";
-    zoomStage.style.minWidth = width + "px";
-    zoomStage.style.minHeight = height + "px";
-
-    bookElement.style.position = "absolute";
-    bookElement.style.left = "0";
-    bookElement.style.top = "0";
-    bookElement.style.transformOrigin = "top left";
-    bookElement.style.transform = `scale(${zoomLevel})`;
-
-    if (zoomReset) {
-      zoomReset.textContent =
-        Math.round(zoomLevel * 100) + "%";
-    }
-  }
-
-  if (zoomIn) {
-    zoomIn.onclick = () => {
-      zoomLevel = clampZoom(zoomLevel + 0.1);
-      updateZoom();
-    };
-  }
-
-  if (zoomOut) {
-    zoomOut.onclick = () => {
-      zoomLevel = clampZoom(zoomLevel - 0.1);
-      updateZoom();
-    };
-  }
-
-  if (zoomReset) {
-    zoomReset.onclick = () => {
-      zoomLevel = 1;
-      updateZoom();
-
-      bookFrame.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: "smooth"
-      });
-    };
-  }
-
-  function getTouchDistance(touches) {
-    const dx = touches[0].clientX - touches[1].clientX;
-    const dy = touches[0].clientY - touches[1].clientY;
-    return Math.hypot(dx, dy);
-  }
-
-  let pinchStartDistance = 0;
-  let pinchStartZoom = 1;
-
-  let touchStartX = 0;
-  let touchStartY = 0;
-
-  let startScrollTop = 0;
-  let startScrollLeft = 0;
-
-  let gestureDirection = null;
-
-  // Bắt đầu chạm
-  bookFrame.addEventListener("touchstart", (event) => {
-    if (event.touches.length === 2) {
-      event.preventDefault();
-      event.stopPropagation();
-
-      pinchStartDistance = getTouchDistance(event.touches);
-      pinchStartZoom = zoomLevel;
-      gestureDirection = "pinch";
-      return;
-    }
-
-    if (event.touches.length === 1) {
-      const touch = event.touches[0];
-
-      touchStartX = touch.clientX;
-      touchStartY = touch.clientY;
-
-      startScrollTop = bookFrame.scrollTop;
-      startScrollLeft = bookFrame.scrollLeft;
-
-      gestureDirection = null;
-    }
-  }, { passive: false, capture: true });
-
-  // Di chuyển ngón tay
-  bookFrame.addEventListener("touchmove", (event) => {
-
-    // Hai ngón: phóng to / thu nhỏ
-    if (
-      event.touches.length === 2 &&
-      pinchStartDistance > 0
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-
-      const currentDistance = getTouchDistance(event.touches);
-
-      zoomLevel = clampZoom(
-        pinchStartZoom * currentDistance / pinchStartDistance
+    if (!bookElement || !bookFrame || !zoomStage) {
+      throw new Error(
+        "Không tìm thấy book, book-frame hoặc book-zoom-stage trong HTML."
       );
-
-      updateZoom();
-      return;
     }
 
-    if (event.touches.length !== 1) return;
-
-    const touch = event.touches[0];
-
-    const deltaX = touch.clientX - touchStartX;
-    const deltaY = touch.clientY - touchStartY;
-
-    const absX = Math.abs(deltaX);
-    const absY = Math.abs(deltaY);
-
-    // Nhận diện hướng vuốt
-    if (!gestureDirection) {
-      if (Math.max(absX, absY) < 8) return;
-
-      if (absY > absX * 1.15) {
-        gestureDirection = "vertical";
-      } else if (absX > absY * 1.15) {
-        gestureDirection = "horizontal";
-      } else {
-        return;
-      }
-    }
-
-    // KHI ĐÃ PHÓNG TO: KÉO NỘI DUNG THEO CHIỀU DỌC
-    if (gestureDirection === "vertical" && zoomLevel > 1) {
-      event.preventDefault();
-      event.stopPropagation();
-
-      bookFrame.scrollTop = startScrollTop - deltaY;
-      return;
-    }
-
-    // KHI ĐÃ PHÓNG TO: KÉO NỘI DUNG THEO CHIỀU NGANG
-    if (gestureDirection === "horizontal" && zoomLevel > 1) {
-      event.preventDefault();
-      event.stopPropagation();
-
-      bookFrame.scrollLeft = startScrollLeft - deltaX;
-      return;
-    }
-
-    // Khi chưa phóng to, cho PageFlip xử lý vuốt ngang
-    if (gestureDirection === "horizontal" && zoomLevel <= 1) {
-      return;
-    }
-
-  }, { passive: false, capture: true });
-
-  // Kết thúc chạm
-  bookFrame.addEventListener("touchend", (event) => {
-    if (
-      gestureDirection === "vertical" ||
-      (gestureDirection === "horizontal" && zoomLevel > 1)
-    ) {
-      event.stopPropagation();
-    }
-
-    if (event.touches.length < 2) {
-      pinchStartDistance = 0;
-    }
-
-    if (event.touches.length === 0) {
-      gestureDirection = null;
-    }
-  }, { passive: false, capture: true });
-
-  // Hủy thao tác cảm ứng
-  bookFrame.addEventListener("touchcancel", () => {
-    pinchStartDistance = 0;
-    gestureDirection = null;
-  }, { passive: true, capture: true });
-
-  updateZoom();
-}
-
-
-    /* LẤY KÍCH THƯỚC GỐC CỦA SÁCH */
+    const clampZoom = (value) =>
+      Math.max(0.6, Math.min(2.5, value));
 
     const flipRoot = bookElement.querySelector(".stf__parent");
 
@@ -371,7 +167,7 @@ function setupZoom() {
       bookElement.offsetHeight ||
       450;
 
-    /* CẬP NHẬT KÍCH THƯỚC KHI ZOOM */
+    /* KÍCH THƯỚC VÀ TỈ LỆ ZOOM */
 
     function updateZoom() {
       const width = Math.ceil(baseWidth * zoomLevel);
@@ -392,6 +188,12 @@ function setupZoom() {
       if (zoomReset) {
         zoomReset.textContent =
           Math.round(zoomLevel * 100) + "%";
+      }
+
+      // Ở mức 100%, đưa nội dung về đầu khung
+      if (zoomLevel <= 1) {
+        bookFrame.scrollLeft = 0;
+        bookFrame.scrollTop = 0;
       }
     }
 
@@ -428,7 +230,7 @@ function setupZoom() {
       };
     }
 
-    /* TÍNH KHOẢNG CÁCH HAI NGÓN */
+    /* KHOẢNG CÁCH HAI NGÓN */
 
     function getTouchDistance(touches) {
       const dx = touches[0].clientX - touches[1].clientX;
@@ -437,27 +239,20 @@ function setupZoom() {
       return Math.hypot(dx, dy);
     }
 
-    /* =====================================
-       XỬ LÝ CẢM ỨNG ĐIỆN THOẠI
-
-       - Hai ngón: phóng to / thu nhỏ
-       - Một ngón vuốt dọc: cuộn nội dung
-       - Một ngón vuốt ngang: lật trang
-    ===================================== */
+    /* TRẠNG THÁI CẢM ỨNG */
 
     let pinchStartDistance = 0;
     let pinchStartZoom = 1;
 
     let touchStartX = 0;
     let touchStartY = 0;
+
+    let startScrollLeft = 0;
     let startScrollTop = 0;
 
     let gestureDirection = null;
 
-    /*
-      Tắt thao tác cuộn mặc định của trình duyệt
-      để tự điều khiển thao tác cảm ứng.
-    */
+    /* VÔ HIỆU HÓA CUỘN MẶC ĐỊNH */
 
     bookFrame.style.touchAction = "none";
     bookElement.style.touchAction = "none";
@@ -484,7 +279,9 @@ function setupZoom() {
           touchStartX = touch.clientX;
           touchStartY = touch.clientY;
 
+          startScrollLeft = bookFrame.scrollLeft;
           startScrollTop = bookFrame.scrollTop;
+
           gestureDirection = null;
         }
       },
@@ -499,7 +296,7 @@ function setupZoom() {
     bookFrame.addEventListener(
       "touchmove",
       (event) => {
-        /* XỬ LÝ PHÓNG TO BẰNG HAI NGÓN */
+        /* HAI NGÓN: PHÓNG TO / THU NHỎ */
 
         if (
           event.touches.length === 2 &&
@@ -520,8 +317,6 @@ function setupZoom() {
           return;
         }
 
-        /* CHỈ XỬ LÝ MỘT NGÓN */
-
         if (event.touches.length !== 1) return;
 
         const touch = event.touches[0];
@@ -532,7 +327,7 @@ function setupZoom() {
         const absX = Math.abs(deltaX);
         const absY = Math.abs(deltaY);
 
-        /* CHỜ NGÓN TAY DI CHUYỂN ĐỦ XA */
+        /* NHẬN DIỆN HƯỚNG VUỐT */
 
         if (!gestureDirection) {
           if (Math.max(absX, absY) < 8) return;
@@ -546,24 +341,49 @@ function setupZoom() {
           }
         }
 
-        /* VUỐT DỌC: CUỘN NỘI DUNG */
+        /* ZOOM TRÊN 100%: KÉO DỌC */
 
-        if (gestureDirection === "vertical") {
+        if (
+          gestureDirection === "vertical" &&
+          zoomLevel > 1
+        ) {
           event.preventDefault();
           event.stopPropagation();
 
-          if (zoomLevel > 1) {
-            bookFrame.scrollTop =
-              startScrollTop - deltaY;
-          }
+          bookFrame.scrollTop =
+            startScrollTop - deltaY;
 
           return;
         }
 
-        /* VUỐT NGANG: ĐỂ PAGEFLIP XỬ LÝ */
+        /* ZOOM TRÊN 100%: KÉO NGANG */
 
-        if (gestureDirection === "horizontal") {
+        if (
+          gestureDirection === "horizontal" &&
+          zoomLevel > 1
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          bookFrame.scrollLeft =
+            startScrollLeft - deltaX;
+
           return;
+        }
+
+        /* Ở 100%: ĐỂ PAGEFLIP NHẬN VUỐT NGANG */
+
+        if (
+          gestureDirection === "horizontal" &&
+          zoomLevel <= 1
+        ) {
+          return;
+        }
+
+        // Không cho PageFlip nhận thao tác dọc
+        if (gestureDirection === "vertical") {
+          event.preventDefault();
+          event.stopPropagation();
         }
       },
       {
@@ -577,7 +397,13 @@ function setupZoom() {
     bookFrame.addEventListener(
       "touchend",
       (event) => {
-        if (gestureDirection === "vertical") {
+        if (
+          gestureDirection === "vertical" ||
+          (
+            gestureDirection === "horizontal" &&
+            zoomLevel > 1
+          )
+        ) {
           event.stopPropagation();
         }
 
@@ -691,7 +517,6 @@ function setupZoom() {
 
       flippingTime: 850,
 
-      /* CHO PHÉP HỖ TRỢ CUỘN TRÊN ĐIỆN THOẠI */
       mobileScrollSupport: true,
 
       autoSize: true
@@ -699,11 +524,7 @@ function setupZoom() {
 
     pageFlip.loadFromHTML(pages);
 
-    /*
-      ĐỢI PAGEFLIP DỰNG XONG KÍCH THƯỚC
-      TRƯỚC KHI KÍCH HOẠT ZOOM
-    */
-
+    // Chờ PageFlip dựng xong giao diện
     await new Promise((resolve) => {
       requestAnimationFrame(() => {
         requestAnimationFrame(resolve);
@@ -736,7 +557,7 @@ function setupZoom() {
 
     updateCount();
 
-    /* NÚT TRANG TRƯỚC */
+    /* TRANG TRƯỚC */
 
     if ($("previous")) {
       $("previous").onclick = () => {
@@ -744,7 +565,7 @@ function setupZoom() {
       };
     }
 
-    /* NÚT TRANG SAU */
+    /* TRANG SAU */
 
     if ($("next")) {
       $("next").onclick = () => {
@@ -804,9 +625,7 @@ function setupZoom() {
       );
     }
 
-    /* =====================================
-       ẢNH BÌA
-    ===================================== */
+    /* ẢNH BÌA */
 
     const cover = $("introCover");
     const placeholder = $("coverPlaceholder");
@@ -837,18 +656,13 @@ function setupZoom() {
           placeholder.hidden = false;
         }
 
-        console.error(
-          "Không tải được ảnh bìa:",
-          data.cover
-        );
+        console.error("Không tải được ảnh bìa:", data.cover);
       };
 
       cover.src = assetUrl(data.cover);
     }
 
-    /* =====================================
-       TẢI PDF HOẶC ẢNH TRANG
-    ===================================== */
+    /* TẢI PDF HOẶC ẢNH */
 
     let pages = [];
     let pdfError = null;
@@ -881,9 +695,7 @@ function setupZoom() {
       );
     }
 
-    /* =====================================
-       NHẠC NỀN
-    ===================================== */
+    /* NHẠC NỀN */
 
     if (data.music) {
       const audio = $("backgroundMusic");
@@ -918,9 +730,7 @@ function setupZoom() {
       }
     }
 
-    /* =====================================
-       HIỂN THỊ BÌA THƯ MỜI
-    ===================================== */
+    /* HIỂN THỊ BÌA */
 
     if ($("loading")) {
       $("loading").hidden = true;
@@ -930,9 +740,7 @@ function setupZoom() {
       $("intro").hidden = false;
     }
 
-    /* =====================================
-       NÚT MỞ THƯ MỜI
-    ===================================== */
+    /* MỞ THƯ MỜI */
 
     if ($("openInvitation")) {
       $("openInvitation").onclick = async () => {
