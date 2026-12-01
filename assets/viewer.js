@@ -9,7 +9,10 @@
   let pageFlip = null;
   let zoomLevel = 1;
 
-  /* HIỂN THỊ LỖI */
+  /* =========================================
+     1. HIỂN THỊ LỖI
+  ========================================= */
+
   function showError(message) {
     if ($("loading")) $("loading").hidden = true;
     if ($("intro")) $("intro").hidden = true;
@@ -24,12 +27,18 @@
     }
   }
 
-  /* ĐƯỜNG DẪN TÀI NGUYÊN */
+  /* =========================================
+     2. ĐƯỜNG DẪN TÀI NGUYÊN
+  ========================================= */
+
   function assetUrl(path) {
     return new URL(path, new URL("./", location.href)).href;
   }
 
-  /* TẢI CÁC TRANG ẢNH */
+  /* =========================================
+     3. TẢI CÁC TRANG ẢNH
+  ========================================= */
+
   async function loadImagePages(paths) {
     const pages = [];
 
@@ -40,13 +49,16 @@
       const image = document.createElement("img");
       image.alt = "Trang thư mời";
       image.loading = "eager";
-      image.src = assetUrl(path);
 
       await new Promise((resolve, reject) => {
         image.onload = resolve;
         image.onerror = () => {
-          reject(new Error("Không tìm thấy ảnh trang thư mời: " + path));
+          reject(
+            new Error("Không tìm thấy ảnh trang thư mời: " + path)
+          );
         };
+
+        image.src = assetUrl(path);
       });
 
       page.appendChild(image);
@@ -56,11 +68,14 @@
     return pages;
   }
 
-  /* TẢI VÀ CHUYỂN PDF THÀNH ẢNH */
+  /* =========================================
+     4. TẢI PDF VÀ CHUYỂN THÀNH ẢNH
+  ========================================= */
+
   async function loadPdfPages(path) {
     if (!window.pdfjsLib) {
       throw new Error(
-        "Thư viện đọc PDF chưa tải được. Hãy tải lại trang hoặc thử trình duyệt khác."
+        "Thư viện đọc PDF chưa tải được. Hãy tải lại trang."
       );
     }
 
@@ -82,6 +97,7 @@
       const viewport = pdfPage.getViewport({ scale });
 
       const canvas = document.createElement("canvas");
+
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
 
@@ -104,7 +120,10 @@
     return pages;
   }
 
-  /* TỈ LỆ TRANG THƯ MỜI */
+  /* =========================================
+     5. TÍNH TỈ LỆ TRANG
+  ========================================= */
+
   function getPageRatio(page) {
     const media = page.querySelector("img, canvas");
 
@@ -116,9 +135,10 @@
     return width && height ? width / height : 0.707;
   }
 
-  /* PHÓNG TO - THU NHỎ */
+  /* =========================================
+     6. ZOOM VÀ ĐIỀU KHIỂN CUỘN
+  ========================================= */
 
-  /* PHÓNG TO - THU NHỎ VÀ CUỘN NỘI DUNG */
   function setupZoom() {
     const bookElement = $("book");
     const bookFrame = document.querySelector(".book-frame");
@@ -129,30 +149,34 @@
     const zoomReset = $("zoomReset");
 
     if (!bookElement || !bookFrame || !zoomStage) {
-      console.error("Thiếu book-frame hoặc book-zoom-stage trong HTML.");
-      return;
+      throw new Error(
+        "Không tìm thấy book, book-frame hoặc book-zoom-stage trong HTML."
+      );
     }
 
     const clampZoom = (value) => {
-      return Math.max(0.6, Math.min(2, value));
+      return Math.max(0.6, Math.min(2.5, value));
     };
 
     /* LẤY KÍCH THƯỚC GỐC CỦA SÁCH */
-    const getBookSize = () => {
-      const page = bookElement.querySelector(".stf__parent");
 
-      return {
-        width: page?.offsetWidth || bookElement.offsetWidth || 300,
-        height: page?.offsetHeight || bookElement.offsetHeight || 450
-      };
-    };
+    const flipRoot = bookElement.querySelector(".stf__parent");
 
-    const baseSize = getBookSize();
+    const baseWidth =
+      flipRoot?.offsetWidth ||
+      bookElement.offsetWidth ||
+      300;
 
-    /* CẬP NHẬT KÍCH THƯỚC KHUNG THEO MỨC ZOOM */
+    const baseHeight =
+      flipRoot?.offsetHeight ||
+      bookElement.offsetHeight ||
+      450;
+
+    /* CẬP NHẬT KÍCH THƯỚC KHI ZOOM */
+
     function updateZoom() {
-      const width = Math.ceil(baseSize.width * zoomLevel);
-      const height = Math.ceil(baseSize.height * zoomLevel);
+      const width = Math.ceil(baseWidth * zoomLevel);
+      const height = Math.ceil(baseHeight * zoomLevel);
 
       zoomStage.style.position = "relative";
       zoomStage.style.width = width + "px";
@@ -167,11 +191,13 @@
       bookElement.style.transform = `scale(${zoomLevel})`;
 
       if (zoomReset) {
-        zoomReset.textContent = Math.round(zoomLevel * 100) + "%";
+        zoomReset.textContent =
+          Math.round(zoomLevel * 100) + "%";
       }
     }
 
     /* NÚT PHÓNG TO */
+
     if (zoomIn) {
       zoomIn.onclick = () => {
         zoomLevel = clampZoom(zoomLevel + 0.1);
@@ -180,6 +206,7 @@
     }
 
     /* NÚT THU NHỎ */
+
     if (zoomOut) {
       zoomOut.onclick = () => {
         zoomLevel = clampZoom(zoomLevel - 0.1);
@@ -188,68 +215,217 @@
     }
 
     /* TRỞ VỀ 100% */
+
     if (zoomReset) {
       zoomReset.onclick = () => {
         zoomLevel = 1;
         updateZoom();
-        bookFrame.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+
+        bookFrame.scrollTo({
+          top: 0,
+          left: 0,
+          behavior: "smooth"
+        });
       };
     }
 
-    /* TÍNH KHOẢNG CÁCH HAI NGÓN TAY */
+    /* TÍNH KHOẢNG CÁCH HAI NGÓN */
+
     function getTouchDistance(touches) {
       const dx = touches[0].clientX - touches[1].clientX;
       const dy = touches[0].clientY - touches[1].clientY;
+
       return Math.hypot(dx, dy);
     }
 
-    /* PHÓNG TO BẰNG HAI NGÓN TAY */
+    /* =====================================
+       XỬ LÝ CẢM ỨNG ĐIỆN THOẠI
+
+       - Hai ngón: phóng to / thu nhỏ
+       - Một ngón vuốt dọc: cuộn nội dung
+       - Một ngón vuốt ngang: lật trang
+    ===================================== */
+
     let pinchStartDistance = 0;
     let pinchStartZoom = 1;
 
-    bookFrame.addEventListener("touchstart", (event) => {
-      if (event.touches.length === 2) {
-        pinchStartDistance = getTouchDistance(event.touches);
-        pinchStartZoom = zoomLevel;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let startScrollTop = 0;
+
+    let gestureDirection = null;
+
+    /*
+      Tắt thao tác cuộn mặc định của trình duyệt
+      để tự điều khiển thao tác cảm ứng.
+    */
+
+    bookFrame.style.touchAction = "none";
+    bookElement.style.touchAction = "none";
+
+    /* BẮT ĐẦU CHẠM */
+
+    bookFrame.addEventListener(
+      "touchstart",
+      (event) => {
+        if (event.touches.length === 2) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          pinchStartDistance = getTouchDistance(event.touches);
+          pinchStartZoom = zoomLevel;
+
+          gestureDirection = "pinch";
+          return;
+        }
+
+        if (event.touches.length === 1) {
+          const touch = event.touches[0];
+
+          touchStartX = touch.clientX;
+          touchStartY = touch.clientY;
+
+          startScrollTop = bookFrame.scrollTop;
+          gestureDirection = null;
+        }
+      },
+      {
+        passive: false,
+        capture: true
       }
-    }, { passive: true });
+    );
 
-    bookFrame.addEventListener("touchmove", (event) => {
-      if (event.touches.length === 2 && pinchStartDistance > 0) {
-        event.preventDefault();
+    /* DI CHUYỂN NGÓN TAY */
 
-        const currentDistance = getTouchDistance(event.touches);
+    bookFrame.addEventListener(
+      "touchmove",
+      (event) => {
+        /* XỬ LÝ PHÓNG TO BẰNG HAI NGÓN */
 
-        zoomLevel = clampZoom(
-          pinchStartZoom * currentDistance / pinchStartDistance
-        );
+        if (
+          event.touches.length === 2 &&
+          pinchStartDistance > 0
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
 
-        updateZoom();
+          const currentDistance = getTouchDistance(event.touches);
+
+          zoomLevel = clampZoom(
+            pinchStartZoom *
+            currentDistance /
+            pinchStartDistance
+          );
+
+          updateZoom();
+          return;
+        }
+
+        /* CHỈ XỬ LÝ MỘT NGÓN */
+
+        if (event.touches.length !== 1) return;
+
+        const touch = event.touches[0];
+
+        const deltaX = touch.clientX - touchStartX;
+        const deltaY = touch.clientY - touchStartY;
+
+        const absX = Math.abs(deltaX);
+        const absY = Math.abs(deltaY);
+
+        /* CHỜ NGÓN TAY DI CHUYỂN ĐỦ XA */
+
+        if (!gestureDirection) {
+          if (Math.max(absX, absY) < 8) return;
+
+          if (absY > absX * 1.15) {
+            gestureDirection = "vertical";
+          } else if (absX > absY * 1.15) {
+            gestureDirection = "horizontal";
+          } else {
+            return;
+          }
+        }
+
+        /* VUỐT DỌC: CUỘN NỘI DUNG */
+
+        if (gestureDirection === "vertical") {
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (zoomLevel > 1) {
+            bookFrame.scrollTop =
+              startScrollTop - deltaY;
+          }
+
+          return;
+        }
+
+        /* VUỐT NGANG: ĐỂ PAGEFLIP XỬ LÝ */
+
+        if (gestureDirection === "horizontal") {
+          return;
+        }
+      },
+      {
+        passive: false,
+        capture: true
       }
-    }, { passive: false });
+    );
 
-    bookFrame.addEventListener("touchend", (event) => {
-      if (event.touches.length < 2) {
+    /* KẾT THÚC CHẠM */
+
+    bookFrame.addEventListener(
+      "touchend",
+      (event) => {
+        if (gestureDirection === "vertical") {
+          event.stopPropagation();
+        }
+
+        if (event.touches.length < 2) {
+          pinchStartDistance = 0;
+        }
+
+        if (event.touches.length === 0) {
+          gestureDirection = null;
+        }
+      },
+      {
+        passive: false,
+        capture: true
+      }
+    );
+
+    /* HỦY CẢM ỨNG */
+
+    bookFrame.addEventListener(
+      "touchcancel",
+      () => {
         pinchStartDistance = 0;
+        gestureDirection = null;
+      },
+      {
+        passive: true,
+        capture: true
       }
-    });
-
-    bookFrame.addEventListener("touchcancel", () => {
-      pinchStartDistance = 0;
-    });
+    );
 
     updateZoom();
   }
 
-  /* KHỞI TẠO SÁCH LẬT */
-  function startBook(pages) {
+  /* =========================================
+     7. KHỞI TẠO SÁCH LẬT
+  ========================================= */
+
+  async function startBook(pages) {
     if (!window.St || !window.St.PageFlip) {
       throw new Error(
-        "Hiệu ứng lật sách chưa tải được. Hãy kiểm tra kết nối Internet rồi tải lại trang."
+        "Hiệu ứng lật sách chưa tải được. Hãy kiểm tra kết nối Internet."
       );
     }
 
     const mobile = window.innerWidth <= 760;
+
     const ratio = Math.max(
       0.5,
       Math.min(1.5, getPageRatio(pages[0]))
@@ -290,70 +466,114 @@
     height = Math.max(340, Math.floor(height));
 
     const book = $("book");
+
     book.innerHTML = "";
     book.style.transform = "scale(1)";
+
+    zoomLevel = 1;
 
     pageFlip = new St.PageFlip(book, {
       width: width,
       height: height,
+
       size: "fixed",
+
       minWidth: 240,
       maxWidth: 720,
+
       minHeight: 340,
       maxHeight: 1000,
+
       showCover: false,
       usePortrait: true,
+
       drawShadow: true,
       maxShadowOpacity: 0.28,
+
       flippingTime: 850,
-      mobileScrollSupport: false,
+
+      /* CHO PHÉP HỖ TRỢ CUỘN TRÊN ĐIỆN THOẠI */
+      mobileScrollSupport: true,
+
       autoSize: true
     });
 
     pageFlip.loadFromHTML(pages);
 
-    /* KÍCH HOẠT ZOOM */
+    /*
+      ĐỢI PAGEFLIP DỰNG XONG KÍCH THƯỚC
+      TRƯỚC KHI KÍCH HOẠT ZOOM
+    */
+
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resolve);
+      });
+    });
+
     setupZoom();
 
     /* CẬP NHẬT SỐ TRANG */
+
     const updateCount = () => {
       const current = pageFlip.getCurrentPageIndex();
       const total = pageFlip.getPageCount();
 
-      $("pageCount").textContent =
-        `${current + 1} / ${total}`;
+      if ($("pageCount")) {
+        $("pageCount").textContent =
+          `${current + 1} / ${total}`;
+      }
 
-      $("previous").disabled = current <= 0;
-      $("next").disabled = current >= total - 1;
+      if ($("previous")) {
+        $("previous").disabled = current <= 0;
+      }
+
+      if ($("next")) {
+        $("next").disabled = current >= total - 1;
+      }
     };
 
     pageFlip.on("flip", updateCount);
+
     updateCount();
 
-    /* CHUYỂN TRANG */
-    $("previous").onclick = () => {
-      if (pageFlip) pageFlip.flipPrev();
-    };
+    /* NÚT TRANG TRƯỚC */
 
-    $("next").onclick = () => {
-      if (pageFlip) pageFlip.flipNext();
-    };
+    if ($("previous")) {
+      $("previous").onclick = () => {
+        if (pageFlip) pageFlip.flipPrev();
+      };
+    }
+
+    /* NÚT TRANG SAU */
+
+    if ($("next")) {
+      $("next").onclick = () => {
+        if (pageFlip) pageFlip.flipNext();
+      };
+    }
 
     /* TOÀN MÀN HÌNH */
-    $("fullscreen").onclick = async () => {
-      try {
-        if (!document.fullscreenElement) {
-          await $("reader").requestFullscreen();
-        } else {
-          await document.exitFullscreen();
+
+    if ($("fullscreen")) {
+      $("fullscreen").onclick = async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await $("reader").requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch {
+          $("reader").classList.toggle("reader-expanded");
         }
-      } catch {
-        $("reader").classList.toggle("reader-expanded");
-      }
-    };
+      };
+    }
   }
 
-  /* TẢI DỮ LIỆU THƯ MỜI */
+  /* =========================================
+     8. TẢI DỮ LIỆU THƯ MỜI
+  ========================================= */
+
   async function boot() {
     if (!invitationId) {
       throw new Error(
@@ -385,9 +605,13 @@
       );
     }
 
-    /* HIỂN THỊ ẢNH BÌA RIÊNG */
+    /* =====================================
+       ẢNH BÌA
+    ===================================== */
+
     const cover = $("introCover");
     const placeholder = $("coverPlaceholder");
+
     const coverInner = document.querySelector(
       ".cover-image-inner"
     );
@@ -423,7 +647,10 @@
       cover.src = assetUrl(data.cover);
     }
 
-    /* TẢI TRANG PDF HOẶC ẢNH */
+    /* =====================================
+       TẢI PDF HOẶC ẢNH TRANG
+    ===================================== */
+
     let pages = [];
     let pdfError = null;
 
@@ -455,72 +682,105 @@
       );
     }
 
-    /* NHẠC NỀN */
+    /* =====================================
+       NHẠC NỀN
+    ===================================== */
+
     if (data.music) {
-      $("backgroundMusic").src = assetUrl(data.music);
-      $("soundToggle").hidden = false;
+      const audio = $("backgroundMusic");
+      const soundToggle = $("soundToggle");
 
-      $("soundToggle").onclick = async () => {
-        const audio = $("backgroundMusic");
+      if (audio) {
+        audio.src = assetUrl(data.music);
+      }
 
-        if (audio.paused) {
-          try {
-            await audio.play();
+      if (soundToggle) {
+        soundToggle.hidden = false;
 
-            $("soundToggle").innerHTML =
-              "♫ <span>TẮT NHẠC</span>";
-          } catch {
-            console.warn("Không phát được nhạc nền.");
+        soundToggle.onclick = async () => {
+          if (!audio) return;
+
+          if (audio.paused) {
+            try {
+              await audio.play();
+
+              soundToggle.innerHTML =
+                "♫ <span>TẮT NHẠC</span>";
+            } catch {
+              console.warn("Không phát được nhạc nền.");
+            }
+          } else {
+            audio.pause();
+
+            soundToggle.innerHTML =
+              "♫ <span>BẬT NHẠC</span>";
           }
-        } else {
-          audio.pause();
+        };
+      }
+    }
 
-          $("soundToggle").innerHTML =
-            "♫ <span>BẬT NHẠC</span>";
+    /* =====================================
+       HIỂN THỊ BÌA THƯ MỜI
+    ===================================== */
+
+    if ($("loading")) {
+      $("loading").hidden = true;
+    }
+
+    if ($("intro")) {
+      $("intro").hidden = false;
+    }
+
+    /* =====================================
+       NÚT MỞ THƯ MỜI
+    ===================================== */
+
+    if ($("openInvitation")) {
+      $("openInvitation").onclick = async () => {
+        $("intro").hidden = true;
+        $("reader").hidden = false;
+
+        try {
+          await startBook(pages);
+
+          if (data.music && $("backgroundMusic")) {
+            $("backgroundMusic")
+              .play()
+              .then(() => {
+                if ($("soundToggle")) {
+                  $("soundToggle").innerHTML =
+                    "♫ <span>TẮT NHẠC</span>";
+                }
+              })
+              .catch(() => {});
+          }
+        } catch (error) {
+          showError(
+            error.message || "Không thể mở thư mời."
+          );
         }
       };
     }
-
-    /* HIỂN THỊ BÌA THƯ MỜI */
-    $("loading").hidden = true;
-    $("intro").hidden = false;
-
-    /* NÚT MỞ THƯ MỜI */
-    $("openInvitation").onclick = async () => {
-      $("intro").hidden = true;
-      $("reader").hidden = false;
-
-      try {
-        startBook(pages);
-
-        if (data.music) {
-          $("backgroundMusic")
-            .play()
-            .then(() => {
-              $("soundToggle").innerHTML =
-                "♫ <span>TẮT NHẠC</span>";
-            })
-            .catch(() => {});
-        }
-      } catch (error) {
-        showError(
-          error.message || "Không thể mở thư mời."
-        );
-      }
-    };
   }
 
-  /* NÚT TẢI LẠI */
+  /* =========================================
+     9. NÚT TẢI LẠI
+  ========================================= */
+
   if ($("retryLoad")) {
     $("retryLoad").onclick = () => {
       location.reload();
     };
   }
 
-  /* CHẠY CHƯƠNG TRÌNH */
+  /* =========================================
+     10. CHẠY CHƯƠNG TRÌNH
+  ========================================= */
+
   boot().catch((error) => {
     showError(
       error.message || "Không thể tải thư mời. Vui lòng thử lại."
     );
   });
+
 })();
